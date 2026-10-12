@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Вход в систему</title>
+</head>
+<body>
+<h1>Вход в систему</h1>
+<form id="loginForm">
+    <input type="text" id="username" placeholder="Логин" />
+    <input type="password" id="password" placeholder="Пароль" />
+    <button type="submit" id="loginBtn">Войти</button>
+</form>
+<div id="message" style="display:none; color:red;"></div>
+<div id="mainPage" style="display:none;">
+    <h2>Главная страница</h2>
+    <p>Вы успешно вошли в систему!</p>
+</div>
+
+<script>
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+        const message = document.getElementById('message');
+        const mainPage = document.getElementById('mainPage');
+
+        try {
+            const response = await fetch('http://localhost:8081/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+            const data = await response.json();
+
+            if (response.ok) {
+                document.getElementById('loginForm').style.display = 'none';
+                mainPage.style.display = 'block';
+            } else {
+                message.textContent = data.error || 'Ошибка входа';
+                message.style.display = 'block';
+            }
+        } catch (err) {
+            message.textContent = 'Ошибка сети';
+            message.style.display = 'block';
+        }
+    });
+</script>
+</body>
+</html>
