@@ -46,6 +46,11 @@ public class LoginPage {
         passwordInput.sendKeys(password);
     }
 
+    public String getPasswordFieldType() {
+        wait.until(ExpectedConditions.visibilityOf(passwordInput));
+        return passwordInput.getAttribute("type");
+    }
+
     public void clickLogin() {
         wait.until(ExpectedConditions.elementToBeClickable(loginButton));
         loginButton.click();
@@ -63,5 +68,28 @@ public class LoginPage {
     public String getErrorMessage() {
         wait.until(ExpectedConditions.visibilityOf(errorMessage));
         return errorMessage.getText();
+    }
+
+    public boolean isFormVisible() {
+        try {
+            return loginButton.isDisplayed();
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    public void clickLogout() {
+        WebElement logoutButton = wait.until(
+                ExpectedConditions.elementToBeClickable(org.openqa.selenium.By.id("logoutBtn")));
+        logoutButton.click();
+    }
+
+    public boolean isLoginFormVisible() {
+        try {
+            wait.until(ExpectedConditions.visibilityOf(loginButton));
+            return loginButton.isDisplayed();
+        } catch (Exception e) {
+            return false;
+        }
     }
 }

@@ -52,6 +52,24 @@ public class LoginTest {
                         .withHeader("Content-Type", "application/json")
                         .withBody("{\"error\":\"Неверный логин или пароль\"}")));
 
+        // Мок-ловушка: если фронт всё-таки отправит пустые поля, вернём 400
+        wireMock.stubFor(post(urlEqualTo("/api/login"))
+                .withRequestBody(matchingJsonPath(
+                        "$[?(@.username == '' || @.password == '')]"))
+                .willReturn(aResponse()
+                        .withStatus(400)
+                        .withHeader("Access-Control-Allow-Origin", "*")
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("{\"error\":\"Поля не должны быть пустыми\"}")));
+
+        // Выход из системы
+        wireMock.stubFor(post(urlEqualTo("/api/logout"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Access-Control-Allow-Origin", "*")
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("{\"message\":\"Logged out\"}")));
+
         WebDriverManager.chromedriver().setup();
         driver = new ChromeDriver();
         driver.manage().window().maximize();
@@ -77,7 +95,7 @@ public class LoginTest {
                 "Пользователь должен быть перенаправлен на главную страницу");
     }
 
-    @Test(description = "Неверный пароль — показ ошибки, редиректа нет")
+    @Test(description = "TC_LOGIN_002: Ошибка при вводе неверного логина или пароля")
     public void testLoginWithWrongPassword() {
         loginPage.enterUsername("testuser");
         loginPage.enterPassword("wrong");
@@ -87,6 +105,53 @@ public class LoginTest {
                 "Должно быть показано сообщение об ошибке");
         Assert.assertFalse(loginPage.isMainPageDisplayed(),
                 "При неверном пароле перехода на главную быть не должно");
+    }
+
+    @Test(description = "TC_LOGIN_003: Маска при вводе пароля")
+    public void testPasswordFieldIsMasked() {
+        // Шаг 1: начинаем ввод в поле "Пароль"
+        loginPage.enterPassword("secret123");
+
+        // Ожидаемый результат: поле имеет тип password — символы скрыты маской
+        Assert.assertEquals(loginPage.getPasswordFieldType(), "password",
+                "Поле пароля должно иметь type='password', чтобы символы скрывались маской");
+    }
+
+    @Test(description = "TC_LOGIN_004: Валидация пустых полей")
+    public void testEmptyFieldsValidation() {
+
+        loginPage.enterUsername("");
+        loginPage.enterPassword("");
+
+
+        loginPage.clickLogin();
+
+        // Ожидаемый результат: форма не отправляется, показано предупреждение
+        Assert.assertEquals(loginPage.getErrorMessage(), "Пожалуйста, заполните все поля",
+                "Должно быть показано предупреждение об обязательности полей");
+        Assert.assertFalse(loginPage.isMainPageDisplayed(),
+                "Перехода на главную быть не должно");
+        Assert.assertTrue(loginPage.isFormVisible(),
+                "Форма должна оставаться видимой при ошибке валидации");
+    }
+
+    @Test(description = "TC_LOGIN_006: Завершение сессии при нажатии кнопки 'Выйти'")
+    public void testLogout() {
+        // Предусловие: пользователь аутентифицирован и на главной
+        loginPage.enterUsername("testuser");
+        loginPage.enterPassword("correct123");
+        loginPage.clickLogin();
+        Assert.assertTrue(loginPage.isMainPageDisplayed(),
+                "Предусловие: пользователь должен войти в систему");
+
+        // Шаг: нажать кнопку "Выйти"
+        loginPage.clickLogout();
+
+        // Ожидаемый результат: сессия завершена, показывается форма входа
+        Assert.assertTrue(loginPage.isLoginFormVisible(),
+                "После выхода должна отображаться форма входа");
+        Assert.assertFalse(loginPage.isMainPageDisplayed(),
+                "После выхода главная страница не должна быть видна");
     }
 
     @AfterClass
