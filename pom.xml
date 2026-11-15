@@ -6,7 +6,7 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>com.recipe</groupId>
-    <artifactId>recipe-login-tests</artifactId>
+    <artifactId>solyanka-autotests</artifactId>
     <version>1.0-SNAPSHOT</version>
 
     <properties>
