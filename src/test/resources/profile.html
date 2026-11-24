@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Внутренняя страница</title>
+  <script>
+    // Проверка авторизации ДО отрисовки страницы
+    if (!localStorage.getItem('authToken')) {
+        window.location.replace('login.html');
+    }
+  </script>
+</head>
+<body>
+<h1>Внутренняя страница</h1>
+<p>Это защищённый контент, доступный только авторизованным.</p>
+<div id="profileContent">Добро пожаловать, testuser!</div>
+</body>
+</html>
