@@ -18,8 +18,8 @@ public class AddRecipePage {
     private static final By ROW = By.cssSelector(".ingf__row");
     private static final By ADD = By.cssSelector(".ingf__add");
     private static final By PRODUCT = By.cssSelector(".ingf__picker");
-    private static final By UNIT = By.cssSelector("select.ingf__field");
-    private static final By AMOUNT = By.cssSelector("input.ingf__field");
+    private static final By UNIT = By.cssSelector("select.ingf__field, input[id$='-unit']");
+    private static final By AMOUNT = By.cssSelector("input.ingf__field:not([id$='-unit'])");
     private static final By PHOTO = By.cssSelector("input[type='file'][aria-label='Фото блюда']");
     private static final By NOTICE = By.cssSelector(".recipe-editor-notice");
     private final WebDriver driver;
@@ -72,9 +72,30 @@ public class AddRecipePage {
                 By.cssSelector("[role='dialog'] .product-option"))).click();
         wait.until(ExpectedConditions.invisibilityOfElementLocated(By.cssSelector("[role='dialog']")));
         WebElement row = driver.findElements(ROW).get(index);
-        new Select(row.findElement(UNIT)).selectByVisibleText(unit);
         row.findElement(AMOUNT).sendKeys(amount);
+        WebElement unitField = row.findElement(UNIT);
+        if ("select".equals(unitField.getTagName())) {
+            new Select(unitField).selectByVisibleText(unit);
+        } else {
+            unitField.sendKeys(unit);
+        }
         return this;
+    }
+
+    public String getIngredientProduct() {
+        return driver.findElement(ROW).findElement(PRODUCT).getText();
+    }
+
+    public String getIngredientAmount() {
+        return driver.findElement(ROW).findElement(AMOUNT).getDomProperty("value");
+    }
+
+    public String getIngredientUnit() {
+        WebElement field = driver.findElement(ROW).findElement(UNIT);
+        if ("select".equals(field.getTagName())) {
+            return new Select(field).getFirstSelectedOption().getText();
+        }
+        return field.getDomProperty("value");
     }
 
     public void clickSave() {
