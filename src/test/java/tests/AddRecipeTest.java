@@ -93,7 +93,7 @@ public class AddRecipeTest extends BaseTest {
     private void assertSaved(String title, boolean withImage) {
         waitForSavedRecipe(title);
         boolean successNotice = driver.findElements(By.cssSelector("[role='status'], [role='alert'], .recipe-editor-notice"))
-                .stream().anyMatch(element -> element.isDisplayed() && element.getText().toLowerCase().contains("успеш"));
+                .stream().anyMatch(element -> element.isDisplayed() && element.getText().toLowerCase().contains("рецепт создан"));
         WebElement card = findRecipeInCatalog(title);
         Assert.assertNotNull(card, "Новый рецепт отсутствует в каталоге: " + title);
         SoftAssert checks = new SoftAssert();
@@ -150,7 +150,7 @@ public class AddRecipeTest extends BaseTest {
         checks.assertEquals(page.getTitleError(), "Введите название рецепта");
         checks.assertEquals(page.getDescriptionError(), "Введите описание рецепта");
         checks.assertEquals(page.getProductError(), "Выберите продукт из списка");
-        checks.assertEquals(page.getUnitError(), "Выберите единицу измерения");
+        checks.assertEquals(page.getUnitError(), "Укажите единицу измерения");
         checks.assertEquals(page.getAmountError(), "Укажите количество");
         assertNotSubmitted(checks);
         checks.assertAll();
