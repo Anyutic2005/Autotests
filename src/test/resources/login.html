@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Вход в систему</title>
+</head>
+<body>
+<h1>Вход в систему</h1>
+<form id="loginForm">
+    <input type="text" id="username" placeholder="Логин" />
+    <input type="password" id="password" placeholder="Пароль" />
+    <button type="submit" id="loginBtn">Войти</button>
+</form>
+<div id="message" style="display:none; color:red;"></div>
+<div id="mainPage" style="display:none;">
+    <h2>Главная страница</h2>
+    <p>Вы успешно вошли в систему!</p>
+    <button id="logoutBtn">Выйти</button>
+</div>
+
+<script>
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value.trim();
+        const message = document.getElementById('message');
+        const mainPage = document.getElementById('mainPage');
+
+        // Валидация пустых полей
+        if (!username || !password) {
+            message.textContent = 'Пожалуйста, заполните все поля';
+            message.style.display = 'block';
+            mainPage.style.display = 'none';
+            return;   // ← форма не отправляется
+        }
+
+        try {
+            const response = await fetch('http://localhost:8081/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+            const data = await response.json();
+
+            if (response.ok) {
+                document.getElementById('loginForm').style.display = 'none';
+                mainPage.style.display = 'block';
+            } else {
+                message.textContent = data.error || 'Ошибка входа';
+                message.style.display = 'block';
+            }
+        } catch (err) {
+            message.textContent = 'Ошибка сети';
+            message.style.display = 'block';
+        }
+    });
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+    try {
+        await fetch('http://localhost:8081/api/logout', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+        });
+    } catch (err) {
+        // даже если запрос не удался — всё равно "разлогиниваем" пользователя
+    }
+    // Возвращаем форму входа, скрываем главную
+    document.getElementById('mainPage').style.display = 'none';
+    document.getElementById('loginForm').style.display = 'block';
+    document.getElementById('username').value = '';
+    document.getElementById('password').value = '';
+    document.getElementById('message').style.display = 'none';
+});
+</script>
+</body>
+</html>
