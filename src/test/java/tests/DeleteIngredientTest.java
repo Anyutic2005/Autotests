@@ -94,6 +94,26 @@ public class DeleteIngredientTest extends BaseTest {
         Assert.assertEquals(page.waitForIngredient(), product);
     }
 
+    @Test(description = "TC_DI_004: Запрет сохранения рецепта без ингредиентов")
+    public void rejectsSavingRecipeWithoutIngredients() {
+        String editorUrl = driver.getCurrentUrl();
+        Assert.assertEquals(page.openConfirmation(), CONFIRMATION);
+        page.confirm();
+        page.waitForRemoval();
+
+        new AddRecipePage(driver).clickSave();
+
+        By ingredientError = By.cssSelector(".ingf--editable [role='alert']");
+        String expectedMessage = "Добавьте хотя бы один ингредиент";
+        wait.until(ExpectedConditions.or(
+                ExpectedConditions.not(ExpectedConditions.urlToBe(editorUrl)),
+                ExpectedConditions.textToBe(ingredientError, expectedMessage)));
+        Assert.assertEquals(driver.getCurrentUrl(), editorUrl,
+                "Рецепт без ингредиентов сохранился, редактор закрылся");
+        Assert.assertEquals(wait.until(ExpectedConditions.visibilityOfElementLocated(ingredientError)).getText(),
+                expectedMessage, "Редактор должен сообщить, что нужен хотя бы один ингредиент");
+    }
+
     private String recipeId() {
         return recipeUrl.substring(recipeUrl.lastIndexOf('/') + 1);
     }
